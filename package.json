@@ -1,0 +1,17 @@
+{
+  "name": "jiehuo-dukou",
+  "version": "0.1.0",
+  "private": true,
+  "description": "借火渡口: a card game of lending fire across a night river. Static files, offline, keyboard and mouse.",
+  "license": "MIT",
+  "scripts": {
+    "start": "node serve.ts",
+    "test": "node --test tests/rules.test.js tests/ferryman.test.js",
+    "e2e": "node tests/play-e2e.mjs",
+    "sim": "node tests/simulate.js",
+    "dossier": "mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

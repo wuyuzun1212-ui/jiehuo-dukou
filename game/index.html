@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>借火渡口 · 一副借来借去的火牌</title>
+<meta name="description" content="借火渡口：每轮各出一张牌，点数大者点灯，但赢下的牌要借给对手。先点亮三盏灯的人渡江。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="title">
+
+<!-- Shapes the game draws with: suit pips, the lantern, the two figures. -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="pip-wood" viewBox="0 0 24 24">
+      <path d="M5 20 L18 5 M9 21 L21 8 M4 15 L14 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M9.2 12.4 L14.8 13.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="pip-charcoal" viewBox="0 0 24 24">
+      <path d="M12 2.5 L20 6.5 L22 14 L16.5 21.5 L6.5 21.5 L2 13.5 L4.5 6 Z" fill="currentColor"/>
+      <path d="M9 9 L12 13 L10 17 M12 13 L16 11" fill="none" stroke="#f5ead0" stroke-width="1.7" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="pip-oil" viewBox="0 0 24 24">
+      <path d="M12 2 C12 2 4.5 10.5 4.5 15.5 A7.5 7.5 0 0 0 19.5 15.5 C19.5 10.5 12 2 12 2 Z" fill="currentColor"/>
+      <path d="M9 15.5 A3 3 0 0 0 12 18.5" fill="none" stroke="#f5ead0" stroke-width="1.7" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="shape-lamp" viewBox="0 0 32 46">
+      <path d="M16 0 V5" fill="none" stroke="currentColor" stroke-width="2"/>
+      <rect x="9" y="5" width="14" height="4" rx="1.5" fill="currentColor"/>
+      <path style="fill:var(--lamp-body,#1c2340)" d="M6 9 H26 C29.5 15 29.5 31 26 37 H6 C2.5 31 2.5 15 6 9 Z"/>
+      <path d="M16 9 V37 M3.5 23 H28.5" fill="none" stroke="currentColor" stroke-width="1" opacity=".5"/>
+      <rect x="9" y="37" width="14" height="4" rx="1.5" fill="currentColor"/>
+      <path d="M16 41 V46" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="shape-flame" viewBox="0 0 24 24">
+      <path d="M12 2 C13 7 18 8 18 14 A6 6 0 0 1 6 14 C6 10 9 8 9 5 C10 7 11.5 7.5 12 2 Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="figure-ferryman" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="23" fill="#16203f" stroke="#6fc3c9" stroke-width="1.5"/>
+      <path d="M6 24 Q24 4 42 24 Z" fill="#d9cba6"/>
+      <circle cx="24" cy="27" r="7" fill="#c79b72"/>
+      <path d="M8 46 Q12 34 24 34 Q36 34 40 46 Z" fill="#2f4a63"/>
+    </symbol>
+    <symbol id="figure-traveler" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="23" fill="#2a1d12" stroke="#ffb648" stroke-width="1.5"/>
+      <path d="M24 9 Q37 12 36 30 L12 30 Q11 12 24 9 Z" fill="#b5502c"/>
+      <circle cx="24" cy="25" r="7" fill="#e0b48f"/>
+      <path d="M7 46 Q11 35 24 35 Q37 35 41 46 Z" fill="#8c3a22"/>
+      <path d="M38 14 V44" stroke="#3a2b1d" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- The night river behind the table. -->
+<div class="scene" aria-hidden="true">
+  <div class="stars" id="stars"></div>
+  <div class="moon"></div>
+  <svg class="hills" viewBox="0 0 1280 720" preserveAspectRatio="none">
+    <path class="hill hill-far" d="M0 330 L110 262 L230 318 L330 250 L470 325 L600 272 L730 330 L860 268 L980 326 L1110 262 L1280 322 L1280 720 L0 720 Z"/>
+    <path class="hill hill-near" d="M0 372 L140 322 L290 374 L420 318 L560 380 L700 336 L840 384 L990 326 L1140 380 L1280 340 L1280 720 L0 720 Z"/>
+  </svg>
+  <svg class="river" viewBox="0 0 1280 720" preserveAspectRatio="none">
+    <g class="drift drift-a">
+      <path class="wave" d="M-200 470 Q-150 462 -100 470 T0 470 T100 470 T200 470 T300 470 T400 470 T500 470 T600 470 T700 470 T800 470 T900 470 T1000 470 T1100 470 T1200 470 T1300 470 T1400 470"/>
+    </g>
+    <g class="drift drift-b">
+      <path class="wave" d="M-200 560 Q-150 552 -100 560 T0 560 T100 560 T200 560 T300 560 T400 560 T500 560 T600 560 T700 560 T800 560 T900 560 T1000 560 T1100 560 T1200 560 T1300 560 T1400 560"/>
+      <path class="wave" d="M-200 640 Q-150 632 -100 640 T0 640 T100 640 T200 640 T300 640 T400 640 T500 640 T600 640 T700 640 T800 640 T900 640 T1000 640 T1100 640 T1200 640 T1300 640 T1400 640"/>
+    </g>
+  </svg>
+</div>
+
+<!-- Title screen -->
+<section class="screen screen-title" id="screen-title" aria-label="标题画面">
+  <div class="title-box">
+    <p class="kicker">夜渡 · 两人 · 一副火牌</p>
+    <h1 class="title">借火渡口</h1>
+    <p class="tagline">赢下的火，要借给对手。</p>
+
+    <svg class="ferry" viewBox="0 0 560 230" role="img" aria-label="夜里的渡船，船头挂着三盏灯">
+      <ellipse class="ferry-glow" cx="140" cy="120" rx="60" ry="60"/>
+      <ellipse class="ferry-glow" cx="280" cy="120" rx="60" ry="60"/>
+      <path class="ferry-pole" d="M140 78 V176 M280 78 V176 M420 78 V176"/>
+      <path class="ferry-canopy" d="M176 176 L186 108 Q280 86 374 108 L384 176 Z"/>
+      <path class="ferry-rib" d="M280 92 V176 M222 100 V176 M338 100 V176"/>
+      <g class="lamp lit"><use href="#shape-lamp" x="125" y="40" width="30" height="44"/></g>
+      <g class="lamp lit"><use href="#shape-lamp" x="265" y="40" width="30" height="44"/></g>
+      <g class="lamp"><use href="#shape-lamp" x="405" y="40" width="30" height="44"/></g>
+      <path class="ferry-hull" d="M52 176 Q280 206 508 176 L482 212 Q280 236 78 212 Z"/>
+      <g class="ferryman"><path d="M438 176 Q456 146 474 176 Z"/><path d="M440 140 L472 140 L456 128 Z"/></g>
+      <path class="ferry-water" d="M30 222 H190 M250 224 H330 M400 222 H530"/>
+    </svg>
+
+    <ul class="rules-strip">
+      <li><svg class="mini" viewBox="0 0 24 24"><path d="M5 19 L18 5 M9 20 L20 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>每轮各出一张牌<br><b>点数大的点亮一盏灯</b></span></li>
+      <li><svg class="mini" viewBox="0 0 24 24"><path d="M4 12 H18 M13 6 L20 12 L13 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>赢下的牌要借给对手<br><b>输掉的牌烧成灰</b></span></li>
+      <li><svg class="mini" viewBox="0 0 24 24"><path d="M9 21 V18 M15 21 V18 M6 6 H18 L19 15 H5 Z M12 2 V6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>先点亮三盏灯的人<br><b>渡江而去</b></span></li>
+    </ul>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="btn-start" type="button">开始渡江</button>
+      <button class="btn" id="btn-rules" type="button">玩法</button>
+    </div>
+    <p class="keys">鼠标点牌 · ← → 选牌 · 回车出牌 · 1–9 直接选点数</p>
+  </div>
+</section>
+
+<!-- The table -->
+<section class="screen screen-game" id="screen-game" aria-label="牌桌" hidden>
+  <header class="topbar">
+    <span class="brand">借火渡口</span>
+    <div class="score score-player" id="score-player" aria-label="旅人的灯">
+      <svg class="avatar" viewBox="0 0 48 48" aria-hidden="true"><use href="#figure-traveler"/></svg>
+      <span class="score-name">旅人<small>你</small></span>
+      <span class="lamps" id="lamps-player"></span>
+      <b class="score-count" id="count-player">0</b>
+    </div>
+    <div class="round" id="round-label">第 1 轮</div>
+    <div class="score score-ai" id="score-ai" aria-label="船夫的灯">
+      <b class="score-count" id="count-ai">0</b>
+      <span class="lamps" id="lamps-ai"></span>
+      <span class="score-name">船夫<small>对手</small></span>
+      <svg class="avatar" viewBox="0 0 48 48" aria-hidden="true"><use href="#figure-ferryman"/></svg>
+    </div>
+    <div class="tools">
+      <button class="btn btn-tool" id="btn-rules-2" type="button" title="玩法（H）">玩法</button>
+      <button class="btn btn-tool" id="btn-sound" type="button" title="声音（M）" aria-pressed="true">声音</button>
+      <button class="btn btn-tool" id="btn-restart" type="button" title="重开（R）">重开</button>
+    </div>
+  </header>
+
+  <section class="zone zone-ai">
+    <p class="say" id="ai-say" aria-live="polite"></p>
+    <div class="opp-wrap">
+      <div class="opp-hand" id="ai-hand" aria-label="船夫的手牌"></div>
+      <p class="opp-count" id="ai-count">船夫的手牌 · 9 张</p>
+    </div>
+  </section>
+
+  <section class="table">
+    <aside class="log" aria-label="渡口记事">
+      <h2>渡口记事</h2>
+      <ol id="log-list"></ol>
+    </aside>
+
+    <div class="arena">
+      <div class="slot slot-ai" id="slot-ai">
+        <span class="slot-name">船夫出的牌</span>
+        <div class="slot-well"></div>
+      </div>
+      <div class="versus" aria-hidden="true">对</div>
+      <div class="slot slot-player" id="slot-player">
+        <span class="slot-name">你出的牌</span>
+        <div class="slot-well"></div>
+      </div>
+      <p class="banner" id="banner" aria-live="assertive"></p>
+    </div>
+
+    <aside class="ash" aria-label="灰堆">
+      <h2>灰堆</h2>
+      <div class="ash-cards" id="ash-cards"></div>
+      <p class="ash-count" id="ash-count">还没有牌烧掉</p>
+    </aside>
+  </section>
+
+  <section class="zone zone-player">
+    <div class="hand" id="player-hand" aria-label="你的手牌"></div>
+    <div class="dock">
+      <p class="hint" id="hint" aria-live="polite"></p>
+      <button class="btn btn-primary btn-play" id="btn-play" type="button" disabled>出牌<small>回车</small></button>
+    </div>
+  </section>
+</section>
+
+<!-- End of a game -->
+<div class="overlay" id="overlay-end" hidden>
+  <div class="panel panel-end" role="dialog" aria-modal="true" aria-labelledby="end-title">
+    <p class="kicker" id="end-kicker"></p>
+    <h2 class="end-title" id="end-title"></h2>
+    <p class="end-line" id="end-line"></p>
+    <dl class="tally" id="end-tally"></dl>
+    <p class="lesson" id="end-lesson"></p>
+    <div class="actions">
+      <button class="btn btn-primary" id="btn-again" type="button">再来一局<small>回车</small></button>
+      <button class="btn" id="btn-title" type="button">回到渡口<small>Esc</small></button>
+    </div>
+  </div>
+</div>
+
+<!-- How to play -->
+<div class="overlay" id="overlay-rules" hidden>
+  <div class="panel panel-rules" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <h2 id="rules-title">怎么渡江</h2>
+    <ol class="rule-list">
+      <li><b>点火。</b>你和船夫各有九张火牌，点数 1 到 9。每轮双方同时出一张，点数大的点亮自己一盏灯。</li>
+      <li><b>借火。</b>赢下这一轮的那张牌<b>不归你</b>：它借给对手，进对手的手牌。输掉的牌烧进灰堆。</li>
+      <li><b>平火。</b>点数相同，两张牌一起烧掉，谁也不点灯。</li>
+      <li><b>渡江。</b>先点亮三盏灯的人渡江。用大牌赢了，下一轮它就在对手手里。</li>
+    </ol>
+    <p class="suits"><span class="chip suit-wood"><svg viewBox="0 0 24 24"><use href="#pip-wood"/></svg>柴 1–3</span><span class="chip suit-charcoal"><svg viewBox="0 0 24 24"><use href="#pip-charcoal"/></svg>炭 4–6</span><span class="chip suit-oil"><svg viewBox="0 0 24 24"><use href="#pip-oil"/></svg>油 7–9</span>三种火的成色，只看点数，不分花色高下。</p>
+    <p class="keys">鼠标点牌选中，再点一次或点「出牌」打出。键盘：← → 选牌，回车或空格出牌，1–9 直接选点数，M 静音，R 重开，H 玩法，Esc 关闭。</p>
+    <div class="actions"><button class="btn btn-primary" id="btn-rules-close" type="button">明白了<small>Esc</small></button></div>
+  </div>
+</div>
+
+<!-- Restart check -->
+<div class="overlay" id="overlay-confirm" hidden>
+  <div class="panel panel-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">重新开始这一局？</h2>
+    <p>现在的灯和手牌都会清空。</p>
+    <div class="actions">
+      <button class="btn btn-primary" id="btn-confirm-yes" type="button">重开</button>
+      <button class="btn" id="btn-confirm-no" type="button">继续这一局<small>Esc</small></button>
+    </div>
+  </div>
+</div>
+
+<div class="fly-layer" id="fly-layer" aria-hidden="true"></div>
+
+<script src="src/rules.js"></script>
+<script src="src/ferryman.js"></script>
+<script src="src/sound.js"></script>
+<script src="src/table.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
